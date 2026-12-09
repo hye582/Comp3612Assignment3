@@ -41,6 +41,42 @@ function addPaintingRoutes(app) {
         const matches = paintings.filter(p => p.artist.artistID === id);
         sendPaintingMatches(resp, matches);
     });
+
+        // Include paintings from both the first and the last year.
+    app.get("/api/painting/year/:min/:max", (req, resp) => {
+        const min = Number(req.params.min);
+        const max = Number(req.params.max);
+
+        const matches = paintings.filter(p =>
+            p.yearOfWork >= min && p.yearOfWork <= max
+        );
+
+        sendPaintingMatches(resp, matches);
+    });
+
+    // The search text can appear anywhere in the title.
+    app.get("/api/painting/title/:text", (req, resp) => {
+        const text = req.params.text.toLowerCase();
+
+        const matches = paintings.filter(p =>
+            p.title.toLowerCase().includes(text)
+        );
+
+        sendPaintingMatches(resp, matches);
+    });
+
+    app.get("/api/painting/color/:name", (req, resp) => {
+        const name = req.params.name.toLowerCase();
+
+        const matches = paintings.filter(p => {
+            const colors = p.details.annotation.dominantColors;
+
+            // One matching color is enough to include this painting.
+            return colors.some(color => color.name.toLowerCase() === name);
+        });
+
+        sendPaintingMatches(resp, matches);
+    });
 }
 
 module.exports = addPaintingRoutes;
